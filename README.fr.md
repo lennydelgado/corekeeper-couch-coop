@@ -68,7 +68,7 @@ Comme sous Windows : copie `CouchCoop` dans `CoreKeeper_Data/StreamingAssets/Mod
 4. Jouez ! Quand J1 quitte le jeu, le serveur s'arrête proprement et sauvegarde le monde.
 
 ### À propos du monde
-- La première fois, le monde choisi dans *Options › Monde copié dans le serveur* (`0` par défaut) est **copié** dans le serveur local.
+- La première fois, un monde solo (`Duo-sourceWorld`, emplacement `0` par défaut) est **copié** dans le serveur local.
 - Ensuite, le monde coop vit dans `…/Pugstorm/Core Keeper/CouchCoop/Server/` et reste séparé de ta sauvegarde solo.
 
 ### Mondes
@@ -79,7 +79,7 @@ L'écran partagé joue sur les mondes propres au serveur local, séparés de tes
 - **Ramener "…" en solo** : recopie le monde du serveur sur le monde solo d'origine, ou dans un emplacement libre. Votre progression à deux apparaît alors dans ta liste de mondes solo, sous le nom `Coop: <nom>` pour bien voir que c'est un monde Couch Co-op (le préfixe est retiré quand tu le rajoutes au serveur).
 - **Ajouter depuis le solo** : copie un monde solo sur le serveur, comme nouveau monde. Rien n'est remplacé sur le serveur.
 
-Les actions demandent d'appuyer deux fois sur A. Ramener un monde sauvegarde d'abord le monde solo qu'il remplace (`…/CouchCoop/Backups`).
+Ramener un monde et en ajouter un demandent d'appuyer deux fois sur A. Ramener un monde sauvegarde d'abord le monde solo qu'il remplace (`…/CouchCoop/Backups`).
 
 ## Réglages
 Modifiables dans l'onglet *Options* du hub. Ils sont stockés via l'API officielle de configuration des mods, dans `…/Pugstorm/Core Keeper/Steam/<id>/mods/<Mod>/`. Le détail de chaque réglage est dans le [README anglais](README.md#settings).

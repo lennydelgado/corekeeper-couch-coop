@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -99,7 +100,7 @@ namespace CouchCoop
         {
             if (!Active) return;
             try { ReInput.configuration.ignoreInputWhenAppNotInFocus = false; }
-            catch (Exception e) { Debug.LogWarning($"{CouchCoopMod.Tag} focus Rewired : {e.Message}"); }
+            catch (Exception e) { Debug.LogWarning($"{CouchCoopMod.Tag} Rewired focus: {e.Message}"); }
 
             if (IsJ2 && Settings.MuteJ2Music)
             {
@@ -195,7 +196,7 @@ namespace CouchCoop
 
         public static bool J2Pending => _j2Pending;
 
-        private static readonly System.Collections.Generic.List<float> _p2Relaunches = new System.Collections.Generic.List<float>();
+        private static readonly List<float> _p2Relaunches = new List<float>();
         private const int MaxRelaunches = 2;
         private const float RelaunchWindow = 300f;
 
