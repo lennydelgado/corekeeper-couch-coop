@@ -9,7 +9,11 @@ namespace CouchCoop
     /// MatchAspect mode), then letterboxes the final image to 16:9 (BilinearQuadAutoSizer).
     /// In split screen we pick a render size that fills the window EXACTLY with an integer scale
     /// (e.g. 1920x600 -> 960x300 x2): more of the world is visible, nothing is stretched.
-    /// The world follows this window's zoom setting (auto or fixed).
+    /// The world follows this window's zoom setting (auto or fixed), with one limit: the game only loads the map
+    /// (ground, walls and their light) within about 40 x 26 tiles around the camera (SendClientSubMapToPugMapSystem,
+    /// +-20 x +-16 tiles in 4x4 blocks, Burst-compiled so it cannot be widened). Its own render is capped at 630
+    /// pixels wide for that reason. A wider view showed black blocks along the edges, so the zoom never goes below
+    /// the scale that keeps the view inside that area (<see cref="Scale"/>).
     ///
     /// The game's UI camera is different: its orthographic size is fixed in the scene for 270 pixels of
     /// height (8.4375 = 270 / 32). Giving it the world's render height (e.g. 240 at x3) shrank the whole UI
@@ -23,10 +27,17 @@ namespace CouchCoop
 
         public static bool Enabled => Settings.FillWindow && Duo.Active && WindowLayout.IsSplit(WindowLayout.Current);
 
+        /// <summary>Largest view, in game pixels (16 per tile), that the game keeps loaded and lit.</summary>
+        public const int MaxViewWidth = 640, MaxViewHeight = 416;
+
+        /// <summary>The window's zoom: its setting, or the smallest zoom that keeps the view inside the loaded area.</summary>
+        public static int Scale(int sw, int sh) =>
+            Mathf.Max(Settings.PixelScaleFor(sh), Mathf.CeilToInt(sw / (float)MaxViewWidth), Mathf.CeilToInt(sh / (float)MaxViewHeight));
+
         public static void Compute(out int w, out int h)
         {
             int sw = Screen.width, sh = Screen.height;
-            int scale = Settings.PixelScaleFor(sh);
+            int scale = Scale(sw, sh);
             h = sh / scale; w = sw / scale;
             if (h % 2 != 0) h--;
             if (w % 2 != 0) w--;

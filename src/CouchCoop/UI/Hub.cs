@@ -569,10 +569,20 @@ namespace CouchCoop.UI
         private Row ZoomRow() => new Row
         {
             Label = L10n.T("opt.scale"),
-            Value = Settings.MyScale == 0 ? $"< {L10n.T("opt.auto")} (x{Settings.PixelScaleFor(Screen.height)}) >" : $"< x{Settings.MyScale} >",
+            Value = ZoomValue(),
             Enabled = true,
             Change = dir => Settings.MyScale = (Settings.MyScale + dir + Settings.MaxScale + 1) % (Settings.MaxScale + 1),
         };
+
+        /// <summary>The setting, plus the zoom actually used when the loaded-area limit raises it.</summary>
+        private static string ZoomValue()
+        {
+            int set = Settings.PixelScaleFor(Screen.height);
+            int used = AspectFill.Enabled ? AspectFill.Scale(Screen.width, Screen.height) : set;
+            string value = Settings.MyScale == 0 ? $"{L10n.T("opt.auto")} (x{used})" : $"x{Settings.MyScale}";
+            if (Settings.MyScale != 0 && used != set) value += " " + string.Format(L10n.T("opt.scaleLimited"), used);
+            return $"< {value} >";
+        }
 
         private Row FpsRow() => new Row
         {

@@ -97,6 +97,7 @@ namespace CouchCoop
             ["opt.scale"] = ("Zoom (this window)", "Zoom (cette fenêtre)"),
             ["opt.fps"] = ("Frame rate cap", "Limite d'images/s"),
             ["opt.fps.game"] = ("Game setting", "Réglage du jeu"),
+            ["opt.scaleLimited"] = ("-> x{0}, max zoom out", "-> x{0}, dézoom max"),
             ["opt.auto"] = ("Auto", "Auto"),
             ["opt.restart"] = ("Applies next time split screen starts", "S'applique au prochain lancement"),
 
