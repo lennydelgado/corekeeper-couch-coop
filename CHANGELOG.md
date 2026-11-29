@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.6
+
+### CouchCoop
+- Fixed the P2 window freezing for good on "Loading data blocks..." since the game's update of 20 November 2026 (Unity 6000.0.59f2): P2 now moves to its half of the screen once loaded, not during the loading.
+- A controller that drops and comes back now works again by itself. Rewired can rebuild it twice on reconnection, and the assignment went to the discarded copy until the controllers were saved again in the hub; it is now applied again once the controller has settled.
+- A P2 window that freezes (seen while it loads, under Wine) is closed and started again by P1: P2 shows it is alive every 2 s, and P1 steps in after 60 s of silence (2 min while it starts).
+- Long sessions: if the game's garbage collector stops finishing its cycles (seen once: 6.7 GB of memory after 3 hours), the mod forces one collection while the heap is still small, and logs it.
+
 ## 1.3.5
 
 ### CouchCoop
