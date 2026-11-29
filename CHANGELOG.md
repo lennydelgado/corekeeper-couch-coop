@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2
+
+### CouchCoop
+- *Worlds* tab, new world: opens the game's own world creation menu (from the title screen). Name, mode, seed, generation settings and content go to the server, which generates the world at the next start.
+
 ## 1.3.1
 
 ### CouchCoop
