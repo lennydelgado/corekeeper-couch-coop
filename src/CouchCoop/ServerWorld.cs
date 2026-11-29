@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using PugWorldGen;
 using Pug.Platform;
 using Shared;
 using UnityEngine;
@@ -9,8 +11,11 @@ namespace CouchCoop
     /// <summary>
     /// Worlds of the local server (indexes 0-29 in its data path) and their link with P1's solo worlds:
     ///  - several worlds can live on the server; <see cref="Settings.ServerWorld"/> is the one split screen loads;
-    ///  - "new world": the server generates it on the next start, with its name and mode (-worldname,
-    ///    -worldmode, random seed). For full generation settings, create the world in the game, then add it;
+    ///  - "new world": opens the game's own world creation menu (<see cref="CreateMenuPatch"/>). Its settings are
+    ///    kept for the server, which generates the world on its next start: name, mode and seed through
+    ///    -worldname / -worldmode / -worldseed, content through -activatecontent, and the generation settings
+    ///    (chaos, ores, tunnels...) through worldgenparams/N.json, which the server reads at start-up. A creative
+    ///    world keeps the normal map: the dedicated server only generates full release maps;
     ///  - "add from solo": a solo world is copied into a new server index (nothing on the server is replaced);
     ///  - "bring back": the selected server world replaces the solo world it is linked to (same guid, or the
     ///    slot it was brought back to before), or goes into the first free solo slot. The replaced solo world
@@ -47,7 +52,6 @@ namespace CouchCoop
         {
             public string name = "";
             public string guid = "";
-            public int mode = 0; // filled by JsonUtility
         }
 
         public struct Slot
@@ -140,12 +144,28 @@ namespace CouchCoop
 
         public static string CurrentName => TryGetServer(Current, out var s) ? s.Name : GeneratedName;
 
-        /// <summary>World mode the server should generate a new world with (-worldmode), or null.</summary>
-        public static string PendingMode(int i)
+        /// <summary>
+        /// Extra server arguments for a world that is not generated yet (mode, seed, content), or null when the
+        /// world already exists: the server then ignores them anyway, the world keeps its own.
+        /// </summary>
+        public static string PendingArgs(int i)
         {
-            if (SafeFile.Exists(WorldFile(i)) || !ReadHeader(InfoFile(i), out var h)) return null;
-            return ((WorldMode)h.mode).ToString();
+            if (SafeFile.Exists(WorldFile(i))) return null;
+            var info = ReadInfo(InfoFile(i));
+            if (info == null) return null;
+            string args = $" -worldmode {(int)info.mode}";
+            string seed = Clean(info.seedString);
+            if (seed.Length > 0) args += $" -worldseed \"{seed}\"";
+            var bundles = new List<string>();
+            foreach (var address in info.ActivatedContentBundles)
+                if (ScriptableData.TryGetDataBlock<ContentBundleDataBlock>(address, out var b) && b.canBeActivatedByPlayer)
+                    bundles.Add(b.name);
+            if (bundles.Count > 0) args += $" -activatecontent \"{string.Join(",", bundles)}\"";
+            return args;
         }
+
+        /// <summary>A value passed between quotes on the server command line.</summary>
+        private static string Clean(string s) => (s ?? "").Replace("\"", "").Trim();
 
         /// <summary>Next existing solo (or server) world after (dir = 1) or before (dir = -1) slot i, or i if there is none.</summary>
         public static int NextSolo(int i, int dir) => Next(i, dir, j => TryGetSolo(j, out _));
@@ -263,19 +283,45 @@ namespace CouchCoop
             return null;
         }
 
-        /// <summary>Creates a new server world (worldinfo only); the server generates it on the next start.</summary>
-        public static string CreateNew(WorldMode mode)
+        /// <summary>
+        /// Keeps a world set up in the game's creation menu as a new server world, selected for split screen.
+        /// Only files are written (worldinfo + generation parameters): the server generates the world on its next start.
+        /// </summary>
+        public static string CreateFromMenu(WorldInfo menu)
         {
             if (!NoServerRunning) return L10n.T("world.stopFirst");
             int i = FirstFreeServer();
             if (i < 0) return L10n.T("world.serverFull");
-            string name = UniqueName(L10n.T("world.newName"));
-            if (!WriteInfo(InfoFile(i), new WorldInfo { version = WorldInfo.CURRENT_VERSION, name = name, mode = mode, creationDate = new CreationDate(DateTime.Now) }))
+            var info = new WorldInfo();
+            info.CopyValuesFrom(menu);
+            string name = WithoutPrefix(Clean(info.name));
+            if (name.Length > MaxNameLength) name = name.Substring(0, MaxNameLength).TrimEnd();
+            info.name = UniqueName(name.Length > 0 ? name : L10n.T("world.newName"));
+            info.version = WorldInfo.CURRENT_VERSION;
+            info.creationDate = new CreationDate(DateTime.Now);
+
+            // Always written, so a leftover file of an older world at this index can never shape the new one.
+            var parameters = UnityEngine.Object.Instantiate(Manager.worldGen.defaultWorldParameters);
+            try
+            {
+                if (info.worldGenerationType == WorldGenerationType.FullRelease)
+                    CoreKeeperGenerationSettings.ApplyToParameters(info.worldGenerationSettings, parameters);
+                // worldinfo last: until it exists, the index is free and lists nothing.
+                SafeFile.WriteAllText(GenFile(i), JsonUtility.ToJson(parameters));
+                if (!WriteInfo(InfoFile(i), info)) return L10n.T("world.failed");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"{CouchCoopMod.Tag} new server world not written: {e.Message}");
                 return L10n.T("world.failed");
+            }
+            finally { UnityEngine.Object.Destroy(parameters); }
+
             Settings.ServerWorld = i;
             Invalidate();
-            Debug.Log($"{CouchCoopMod.Tag} new server world {i}: {name} ({mode}), generated on the next start");
-            return string.Format(L10n.T("world.created"), name);
+            Debug.Log($"{CouchCoopMod.Tag} new server world {i}: {info.name} ({info.mode}, seed {info.seedString}, " +
+                      $"{info.worldGenerationSettings.Count} generation settings, {info.ActivatedContentBundles.Count} content), generated on the next start");
+            return string.Format(L10n.T("world.created"), info.name);
         }
 
         /// <summary>Copies solo world i into a new server index and selects it.</summary>

@@ -282,8 +282,7 @@ namespace CouchCoop
                     $"-ip {Ip}",
                     $"-password \"{Settings.ServerPassword}\"",
                     $"-maxplayers {Guardrails.MaxPlayers}");
-                string mode = ServerWorld.PendingMode(ServerWorld.Current);
-                if (mode != null) args += $" -worldmode {mode}"; // new world: the server generates it (random seed)
+                args += ServerWorld.PendingArgs(ServerWorld.Current); // new world: how the server generates it
                 var psi = new ProcessStartInfo(ServerExe, args) { UseShellExecute = false, WorkingDirectory = ServerDir };
                 // The server must not pose as the game (environment inherited from Steam).
                 foreach (var v in new[] { "SteamAppId", "SteamGameId", "SteamOverlayGameId" }) psi.EnvironmentVariables.Remove(v);
