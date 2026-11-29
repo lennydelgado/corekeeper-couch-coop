@@ -33,6 +33,27 @@ namespace CouchCoop
 
         private static string Now => DateTime.Now.ToString("HH:mm:ss.f");
 
+        // Stuck garbage collector: the game uses Unity's incremental GC (a few ms per frame). In a long session it
+        // once stopped finishing cycles: no collection for 3 hours, managed heap 350 MB -> 6.7 GB in P1. When no cycle
+        // completes for a while and the heap keeps growing, one full collection is forced (a short pause while the heap
+        // is still small, instead of the machine swapping later).
+        private const float GcStuckSeconds = 180f;
+        private const long GcStuckGrowth = 512L << 20;
+        private static float _lastCycleAt = -1f, _gcCheckAt;
+        private static long _heapAfterCycle = -1;
+
+        private static void WatchGc(float now)
+        {
+            long heap = GC.GetTotalMemory(false);
+            if (_heapAfterCycle < 0) { _heapAfterCycle = heap; return; }
+            if (now - _lastCycleAt < GcStuckSeconds || heap - _heapAfterCycle < GcStuckGrowth) return;
+            var sw = Stopwatch.StartNew();
+            GC.Collect();
+            Debug.Log($"{CouchCoopMod.Tag} [perf] {Now} forced GC: no collection for {now - _lastCycleAt:0} s, heap {heap >> 20} MB -> {GC.GetTotalMemory(false) >> 20} MB in {sw.ElapsedMilliseconds} ms");
+            _lastCycleAt = now;
+            _heapAfterCycle = -1;
+        }
+
         private static ProfilerRecorder _main, _render;
         private static double _mainSum, _renderSum;
         private static int _timed;
@@ -84,6 +105,9 @@ namespace CouchCoop
             int dg0 = g0 - _lastGc0, dg2 = g2 - _lastGc2;
             _lastGc0 = g0; _lastGc2 = g2;
             _gc0 += dg0; _gc2 += dg2;
+            if (dg0 > 0 || _lastCycleAt < 0f) { _lastCycleAt = now; _heapAfterCycle = -1; }
+            // In game only: loading is when Mono's GC is fragile under Wine, leave it alone there.
+            if (now >= _gcCheckAt && !AspectFill.UseUiSize(null)) { _gcCheckAt = now + 5f; WatchGc(now); }
 
             _frames++;
             if (dt > 0.05f) _slow++;

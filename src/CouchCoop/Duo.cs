@@ -41,6 +41,7 @@ namespace CouchCoop
         private static string HandoffPath => ShareDir + "/connection.json";
         /// <summary>Process id of the server this mod started, to recognise it after a P1 crash.</summary>
         private static string ServerPidPath => ShareDir + "/server.pid";
+        private static string AlivePath => ShareDir + "/p2-alive.txt";
         /// <summary>Local server world. A world from the development builds (.../DuoServer) is reused as is.</summary>
         public static string ServerDataPath =>
             !Directory.Exists(ShareDir + "/Server") && Directory.Exists(Pdp + "/DuoServer") ? Pdp + "/DuoServer" : ShareDir + "/Server";
@@ -89,7 +90,8 @@ namespace CouchCoop
             {
                 Application.runInBackground = true; // otherwise Unity pauses P2 during its loading screen (no focus)
                 RedirectSavesForJ2();
-                WindowLayout.Request(WindowLayout.DuoSide(isJ2: true), 1.0f);
+                // The window is placed in OnGameReady, not here: since the game's Unity 6000.0.59f2 update, resizing it
+                // while the data blocks load freezes P2 for good under Wine (D3D11 swap chain resized mid-load).
             }
             else
             {
@@ -101,6 +103,7 @@ namespace CouchCoop
         public static void OnGameReady()
         {
             if (!Active) return;
+            if (IsJ2) WindowLayout.Request(WindowLayout.DuoSide(isJ2: true), 0.5f); // after loading, see EarlyInit
             try { ReInput.configuration.ignoreInputWhenAppNotInFocus = false; }
             catch (Exception e) { Debug.LogWarning($"{CouchCoopMod.Tag} Rewired focus: {e.Message}"); }
 
@@ -173,9 +176,11 @@ namespace CouchCoop
                     }
                 }
                 WatchP1();
+                Beat();
                 return;
             }
             WatchP2();
+            WatchP2Hang();
             if (!_j2Pending) return;
             if (IsRunning(_j2Process))
             {
@@ -220,14 +225,49 @@ namespace CouchCoop
             if (_p2Relaunches.Count >= MaxRelaunches)
             {
                 Debug.LogWarning($"{CouchCoopMod.Tag} P2 window closed again (exit code {code}): not restarted, {MaxRelaunches} restarts in 5 min");
+                _p2Frozen = false;
                 UI.Hub.Notify(L10n.T("duo.p2GaveUp"), 10f);
                 return;
             }
             _p2Relaunches.Add(now);
-            Debug.LogWarning($"{CouchCoopMod.Tag} P2 window closed on its own (exit code {code}): restarting it");
+            Debug.LogWarning($"{CouchCoopMod.Tag} P2 window {(_p2Frozen ? "froze" : $"closed on its own (exit code {code})")}: restarting it");
+            _p2Frozen = false;
             UI.Hub.Notify(L10n.T("duo.p2Restarted"), 8f);
             _j2Pending = true;
         }
+
+        // ---------------- frozen P2 ----------------
+        // Under Wine, Mono's GC can deadlock while P2 loads ("Loading data blocks..."): the window stays open but its
+        // main thread never runs again (the same spot once crashed with "Fatal error in GC"). P2 proves it is alive by
+        // touching a file every few seconds; when it stops, P1 closes it and WatchP2 starts it again.
+        private const float BeatSeconds = 2f, FirstBeatLimit = 120f, BeatLimit = 60f, HangCheckSeconds = 5f;
+        private static float _beatAt, _hangCheckAt;
+        private static DateTime _j2StartedUtc;
+        private static bool _p2Frozen;
+
+        /// <summary>P2: touches the alive file (main thread running).</summary>
+        private static void Beat()
+        {
+            if (Time.unscaledTime < _beatAt) return;
+            _beatAt = Time.unscaledTime + BeatSeconds;
+            try { File.WriteAllText(AlivePath, DateTime.UtcNow.ToString("o")); } catch { /* next beat */ }
+        }
+
+        /// <summary>P1: closes a P2 window whose main thread stopped, so WatchP2 starts it again.</summary>
+        private static void WatchP2Hang()
+        {
+            if (!_started || _j2Pending || !IsRunning(_j2Process) || Time.unscaledTime < _hangCheckAt) return;
+            _hangCheckAt = Time.unscaledTime + HangCheckSeconds;
+            DateTime beat;
+            try { beat = File.GetLastWriteTimeUtc(AlivePath); } catch { beat = DateTime.MinValue; }
+            bool beatSinceStart = beat > _j2StartedUtc;
+            double silent = (DateTime.UtcNow - (beatSinceStart ? beat : _j2StartedUtc)).TotalSeconds;
+            if (silent < (beatSinceStart ? BeatLimit : FirstBeatLimit)) return;
+            Debug.LogWarning($"{CouchCoopMod.Tag} P2 window not answering for {silent:0} s ({(beatSinceStart ? "stopped" : "never started")}): closing it to start it again");
+            _p2Frozen = true;
+            StopGracefully(SafePid(_j2Process), "P2 window (frozen)", force: true);
+        }
+
         public static bool ServerRunning => IsRunning(_serverProcess);
 
         /// <summary>True once the server has written its GameInfo.txt since it started.</summary>
@@ -357,6 +397,7 @@ namespace CouchCoop
                     .Where(a => a.StartsWith("-force-", StringComparison.OrdinalIgnoreCase));
                 string args = $"{P2Arg} {Guardrails.TokenArg} {Guardrails.NewP2Token()} {P1PidArg} {SafePid(Process.GetCurrentProcess())} -popupwindow -screen-fullscreen 0 -logFile \"{log}\" " + string.Join(" ", passthrough);
                 _j2Process = Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) });
+                _j2StartedUtc = DateTime.UtcNow;
                 Debug.Log($"{CouchCoopMod.Tag} P2 window started");
             }
             catch (Exception e)

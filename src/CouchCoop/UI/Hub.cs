@@ -92,6 +92,7 @@ namespace CouchCoop.UI
             }
 
             LogButtonPresses();
+            PadAssignment.Tick(); // both windows: P2 is the one whose controller usually comes back
 
             if (Duo.IsJ2 && Time.frameCount % 120 == 0 && PadStore.Reload())
             {

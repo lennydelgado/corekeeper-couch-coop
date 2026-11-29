@@ -102,7 +102,7 @@ Modifiables dans l'onglet *Options* du hub. Ils sont stockés via l'API officiel
   - Les lignes des mods commencent par `[CouchCoop]` / `[NotProtonFixes]`.
 - **Sauvegardes du monde** : à chaque lancement de l'écran partagé, le monde du serveur est copié dans `…/CouchCoop/Backups/session/1` à `5` (la plus ancienne est remplacée). Pour en restaurer une, ferme le jeu et recopie `world.gzip` (et `world.worldinfo`) aux emplacements indiqués dans son `about.txt`.
 - **J1 a planté** : la fenêtre J2 s'en rend compte, demande au serveur de sauvegarder et de s'arrêter, puis se ferme. Si le serveur qu'il a lancé tourne encore la fois suivante, l'écran partagé le réutilise (un serveur dédié que tu lances toi-même n'est jamais touché).
-- **Fenêtre J2 bloquée sur un écran noir** : ferme-la, puis utilise *Relancer la fenêtre J2* dans le hub (ou Maj+F9).
+- **Fenêtre J2 bloquée sur un écran noir** : J1 ferme et relance une fenêtre J2 qui ne répond plus depuis une minute. Si ça se répète, utilise *Relancer la fenêtre J2* dans le hub (ou Maj+F9).
 - **macOS : « mod load failed »** : relance l'installateur. Il réapplique le contournement NotProton.
 - **Problèmes d'affichage** (bandes noires, texte flou) : appuie sur **F11** dans la fenêtre concernée, puis partage `Player.log`. Il liste chaque caméra et sa taille de rendu.
 
