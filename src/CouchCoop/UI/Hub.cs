@@ -9,7 +9,7 @@ namespace CouchCoop.UI
     ///  - a 4-tab hub (Controllers / Split screen / Worlds / Options): hold Select+Start (or both stick clicks) for 1 s, or F8;
     ///    in the P2 window the same gesture (P2's controller) opens P2's own options (zoom, frame cap);
     ///  - a connection card (in split screen) and toasts;
-    ///  - keyboard shortcuts: F8 hub, F9 start split screen, F10 half/full screen, F6 copy, F7 card, F11 diagnostics.
+    ///  - keyboard shortcuts: F8 hub, F9 start split screen, F10 half/full screen, F6 copy, F7 card (also in the hub's Options), F11 diagnostics.
     /// Drawn with the game's own fonts and UI sprites (see GameUI).
     /// </summary>
     internal class Hub : MonoBehaviour
@@ -450,7 +450,7 @@ namespace CouchCoop.UI
             else { status = L10n.T("status.stopped"); detail = null; dot = GameUI.Bad; }
 
             string address = hasInfo ? $"{c.ip}:{c.port}  {c.password}" : null;
-            string keys = "F6 " + L10n.T("card.copy") + "   F7 " + L10n.T("card.hide");
+            string keys = "F6 " + L10n.T("card.copy") + "   F7 " + L10n.T("card.hide") + " " + L10n.T("card.hideHub");
 
             // Lines: [badge + dot + status], detail, address, keys
             float pad = 7 * u, lineL = GameUI.LineHeight(GameUI.Font.Large), lineS = GameUI.LineHeight(GameUI.Font.Small) + 3 * u;
@@ -636,7 +636,7 @@ namespace CouchCoop.UI
 
         private List<Row> OptionRows()
         {
-            if (Duo.IsJ2) return new List<Row> { ZoomRow(), FpsRow() };
+            if (Duo.IsJ2) return new List<Row> { CardRow(), ZoomRow(), FpsRow() };
 
             return new List<Row>
             {
@@ -653,10 +653,14 @@ namespace CouchCoop.UI
                 new Row { Label = L10n.T("opt.music"), Check = Settings.MuteJ2Music, Enabled = true, Change = _ => { Settings.MuteJ2Music = !Settings.MuteJ2Music; Toast(L10n.T("opt.restart")); } },
                 new Row { Label = L10n.T("opt.autofill"), Check = Settings.AutoFillJoin, Enabled = true, Change = _ => Settings.AutoFillJoin = !Settings.AutoFillJoin },
                 new Row { Label = L10n.T("opt.autoopen"), Check = Settings.AutoOpenSelector, Enabled = true, Change = _ => Settings.AutoOpenSelector = !Settings.AutoOpenSelector },
+                CardRow(),
                 ZoomRow(),
                 FpsRow(),
             };
         }
+
+        /// <summary>The connection card, also shown / hidden with F7: here for controller players, in both windows.</summary>
+        private Row CardRow() => new Row { Label = L10n.T("opt.card"), Check = _showCard, Enabled = true, Change = _ => _showCard = !_showCard };
 
         private void DrawList(Rect body, float rowH, float gap, List<Row> rows)
         {

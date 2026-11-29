@@ -60,7 +60,7 @@ Comme sous Windows : copie `CouchCoop` dans `CoreKeeper_Data/StreamingAssets/Mod
 | Lancer l'écran partagé | hub › *Écran partagé* › *Lancer* | **F9** |
 | Moitié d'écran ⇄ plein écran | hub › *Écran partagé* | **F10** |
 | Copier les infos de connexion | hub › *Écran partagé* | **F6** |
-| Afficher/masquer la carte de connexion | — | **F7** |
+| Afficher/masquer la carte de connexion | hub › *Options* › *Carte de connexion* | **F7** |
 
 1. Au menu principal, ouvre le hub. Dans l'onglet *Manettes*, place une manette sur **J1** (à gauche) et l'autre sur **J2** (à droite), puis appuie sur **A**.
 2. Lance l'écran partagé. Le serveur local démarre ; la première fois, il peut mettre jusqu'à une minute le temps de charger ton monde. **La fenêtre J2 s'ouvre dès que le serveur est prêt.**

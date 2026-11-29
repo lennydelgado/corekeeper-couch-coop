@@ -107,6 +107,8 @@ namespace CouchCoop
             ["card.p2.ready"] = ("Ready to join", "Prêt à rejoindre"),
             ["card.copy"] = ("copy", "copier"),
             ["card.hide"] = ("hide", "masquer"),
+            ["card.hideHub"] = ("(or hub > Options)", "(ou hub > Options)"),
+            ["opt.card"] = ("Connection card", "Carte de connexion"),
         };
 
         public static bool French
