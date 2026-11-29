@@ -60,7 +60,7 @@ Same as Windows: copy `CouchCoop` into `CoreKeeper_Data/StreamingAssets/Mods/`.
 | Start split screen | hub › *Split screen* › *Start* | **F9** |
 | Half screen ⇄ full screen | hub › *Split screen* | **F10** |
 | Copy connection info | hub › *Split screen* | **F6** |
-| Show/hide connection card | — | **F7** |
+| Show/hide connection card | hub › *Options* › *Connection card* | **F7** |
 
 1. In the main menu, open the hub. On the *Controllers* tab, move one controller to **P1** (left) and the other to **P2** (right), then press **A**.
 2. Start split screen. The local server boots; the first time, it takes up to a minute while it loads your world. **The P2 window opens once the server is ready.**
