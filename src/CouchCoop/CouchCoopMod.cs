@@ -16,7 +16,7 @@ namespace CouchCoop
     public class CouchCoopMod : IMod
     {
         public const string Name = "CouchCoop";
-        public const string Version = "1.3.4";
+        public const string Version = "1.3.5";
         internal const string Tag = "[CouchCoop]";
 
         private static Harmony _harmony;

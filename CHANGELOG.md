@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.5
+
+### CouchCoop
+- The connection card can be hidden with the controller too: hub › *Options* › *Connection card*, in both windows (F7 still works).
+
 ## 1.3.4
 
 ### CouchCoop
