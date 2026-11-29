@@ -105,10 +105,28 @@ namespace CouchCoop
             }
         }
 
+        // Rewired may build a reconnected controller twice (custom driver fails, then a plain HID joystick):
+        // an assignment made in between goes to the discarded one, and that player's controller stays dead.
+        // So a change is applied again once the controller has settled.
+        private static readonly float[] SettleDelays = { 1.5f, 4f };
+        private static float _changedAt = -1f;
+        private static int _settled;
+
         public static void OnPadsChanged()
         {
             Apply("controllers changed");
+            _changedAt = Time.unscaledTime;
+            _settled = 0;
             PadsChanged?.Invoke();
+        }
+
+        /// <summary>Called every frame: re-applies the assignments after a controller change.</summary>
+        public static void Tick()
+        {
+            if (_changedAt < 0f || _settled >= SettleDelays.Length) return;
+            if (Time.unscaledTime - _changedAt < SettleDelays[_settled]) return;
+            _settled++;
+            Apply("controllers settled");
         }
     }
 
