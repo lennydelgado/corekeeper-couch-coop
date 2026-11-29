@@ -18,7 +18,7 @@ The repository also contains **NotProton Fixes**, a separate optional mod that m
 - **Both players are admins** of the local server.
 - **Separate P2 saves**: characters and game settings. P2's music is muted by default, but sound effects stay on.
 - **In-game hub drawn with the game's own fonts and UI frames**, usable with a controller (TV / Steam Deck friendly), in English and French.
-- **Zoom per window**: Auto or x1 to x4, set separately by P1 and P2 (P2 opens its own options with Select + Start or F8). Always an integer scale, so the world stays crisp. The game's UI and the mod's menus keep a readable size whatever the zoom.
+- **Zoom per window**: Auto or x1 to x4, set separately by P1 and P2 (P2 opens its own options with Select + Start or F8). Always an integer scale, so the world stays crisp. The game's UI and the mod's menus keep a readable size whatever the zoom. Zooming out stops at the area the game keeps loaded around the camera (about 40 x 26 tiles): past it, the map and its light are not computed. On a 16:9 screen split top / bottom, that is x4.
 - **Smooth split screen**: both windows run at the same frame rate (60 by default) with low input latency, even the one without focus.
 
 **NotProton Fixes** (macOS + NotProton only; does nothing elsewhere)

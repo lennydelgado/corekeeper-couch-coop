@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3
+
+### CouchCoop
+- Zoomed-out split screen: no more black blocks along the screen edges. The game only loads the map and its light within about 40 x 26 tiles around the camera, so the zoom no longer goes past that (x4 on a 16:9 screen split top / bottom). The options show the zoom actually used.
+
 ## 1.3.2
 
 ### CouchCoop
