@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using HarmonyLib;
+using Unity.Profiling;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -17,7 +18,9 @@ namespace CouchCoop
     /// (not exclusive full screen), so there is no tearing without V-Sync.
     ///
     /// Freeze log: frames longer than 250 ms are logged with a timestamp (to match P1, P2 and the server logs)
-    /// and the garbage collections they contain, plus a summary every minute ([perf] lines).
+    /// and the garbage collections they contain, plus a summary every minute ([perf] lines). The summary also says
+    /// where a frame goes (main thread and render thread, from Unity's release counters) and the memory in use,
+    /// to see what limits the frame rate and to spot memory growing over a long session.
     /// </summary>
     internal static class Perf
     {
@@ -30,10 +33,51 @@ namespace CouchCoop
 
         private static string Now => DateTime.Now.ToString("HH:mm:ss.f");
 
+        private static ProfilerRecorder _main, _render;
+        private static double _mainSum, _renderSum;
+        private static int _timed;
+
+        private static void StartRecorders()
+        {
+            if (_main.Valid || _timed < 0) return;
+            try
+            {
+                _main = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "CPU Main Thread Frame Time");
+                _render = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "CPU Render Thread Frame Time");
+            }
+            catch (Exception e) { _timed = -1; Debug.LogWarning($"{CouchCoopMod.Tag} [perf] frame timing unavailable: {e.Message}"); }
+        }
+
+        private static void SampleRecorders()
+        {
+            if (_timed < 0 || !_main.Valid) return;
+            _mainSum += _main.LastValue;
+            _renderSum += _render.Valid ? _render.LastValue : 0;
+            _timed++;
+        }
+
+        /// <summary>" main 12.3 render 4.5 ms": average per frame since the last summary.</summary>
+        private static string Breakdown()
+        {
+            if (_timed <= 0) return "";
+            string r = $" | main {_mainSum / _timed / 1e6:0.0} render {_renderSum / _timed / 1e6:0.0} ms";
+            _mainSum = _renderSum = 0;
+            _timed = 0;
+            return r;
+        }
+
+        private static string Memory()
+        {
+            try { return $" | mem {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20} MB, mono {GC.GetTotalMemory(false) >> 20} MB"; }
+            catch { return ""; }
+        }
+
         public static void Tick()
         {
             if (!Duo.Active) return;
             float dt = Time.unscaledDeltaTime, now = Time.unscaledTime;
+            StartRecorders();
+            SampleRecorders();
 
             int g0 = SafeGc(0), g2 = SafeGc(2);
             if (_lastGc0 < 0) { _lastGc0 = g0; _lastGc2 = g2; }
@@ -53,7 +97,7 @@ namespace CouchCoop
             if (_summaryAt < 0f) _summaryAt = now + 60f;
             if (now >= _summaryAt)
             {
-                Debug.Log($"{CouchCoopMod.Tag} [perf] {Now} last 60 s: {_frames / 60f:0} fps avg, {_slow} frames > 50 ms, worst {_worst * 1000f:0} ms, {_hitches} freezes, gc {_gc0} (full {_gc2}), vsync={QualitySettings.vSyncCount} cap={Application.targetFrameRate} queued={QualitySettings.maxQueuedFrames} focused={Application.isFocused}");
+                Debug.Log($"{CouchCoopMod.Tag} [perf] {Now} last 60 s: {_frames / 60f:0} fps avg, {_slow} frames > 50 ms, worst {_worst * 1000f:0} ms, {_hitches} freezes, gc {_gc0} (full {_gc2}), vsync={QualitySettings.vSyncCount} cap={Application.targetFrameRate} queued={QualitySettings.maxQueuedFrames} focused={Application.isFocused}{Breakdown()}{Memory()}");
                 _summaryAt = now + 60f;
                 _frames = _slow = _hitches = _gc0 = _gc2 = 0;
                 _worst = 0f;

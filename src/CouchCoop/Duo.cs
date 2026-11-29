@@ -45,6 +45,8 @@ namespace CouchCoop
         public static string ServerDataPath =>
             !Directory.Exists(ShareDir + "/Server") && Directory.Exists(Pdp + "/DuoServer") ? Pdp + "/DuoServer" : ShareDir + "/Server";
         private static string ServerDir => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Core Keeper Dedicated Server"));
+        private const int ServerJobWorkers = 2;
+
         private static string ServerExe => Path.Combine(ServerDir, "CoreKeeperServer.exe");
         public static bool ServerInstalled => File.Exists(ServerExe);
 
@@ -274,6 +276,8 @@ namespace CouchCoop
                 string log = Path.Combine(dp, "CoreKeeperServerLog.txt").Replace('/', '\\');
                 string args = string.Join(" ",
                     "-batchmode",
+                    // The server runs 20 ticks/s: 2 job threads are plenty and leave the cores to the two game windows.
+                    $"-job-worker-count {ServerJobWorkers}",
                     $"-logfile \"{log}\"",
                     $"-datapath \"{dp.Replace('/', '\\')}\"",
                     $"-world {ServerWorld.Current}",
