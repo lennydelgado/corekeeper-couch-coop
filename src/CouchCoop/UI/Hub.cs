@@ -6,7 +6,7 @@ namespace CouchCoop.UI
 {
     /// <summary>
     /// The mod's UI, fully usable with a controller (TV, Steam Deck):
-    ///  - a 3-tab hub (Controllers / Split screen / Options): hold Select+Start (or both stick clicks) for 1 s, or F8;
+    ///  - a 4-tab hub (Controllers / Split screen / Worlds / Options): hold Select+Start (or both stick clicks) for 1 s, or F8;
     ///    in the P2 window the same gesture (P2's controller) opens P2's own options (zoom, frame cap);
     ///  - a connection card (in split screen) and toasts;
     ///  - keyboard shortcuts: F8 hub, F9 start split screen, F10 half/full screen, F6 copy, F7 card, F11 diagnostics.
@@ -127,8 +127,8 @@ namespace CouchCoop.UI
             bool held = false;
             foreach (var j in PadAssignment.Joysticks)
             {
-                var gp = j.GetTemplate<IGamepadTemplate>();
                 if (!IsMine(j)) continue; // P2's combo must not open P1's menu, and the other way round
+                var gp = j.GetTemplate<IGamepadTemplate>();
                 if (gp == null) continue;
                 // Select + Start, or both stick clicks (some Xbox controllers over Bluetooth never report View).
                 if ((gp.center1.value && gp.center2.value) || (gp.leftStick.press.value && gp.rightStick.press.value)) { held = true; break; }

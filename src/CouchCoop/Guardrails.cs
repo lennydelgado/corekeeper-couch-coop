@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CouchCoop
 {
     /// <summary>
-    /// Limits that keep split screen a local, same-couch feature (agreed with Pugstorm):
+    /// Limits that keep split screen a local, same-couch feature:
     ///  - the local server accepts 2 players and only listens on 127.0.0.1 (see Duo.StartServer);
     ///  - split screen needs a Steam copy of the game on this account;
     ///  - P2 can only be started by P1, once per launch (one-time token), one window at a time (a restart closes

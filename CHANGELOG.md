@@ -1,18 +1,39 @@
 # Changelog
 
-## Unreleased
+## 1.3.1
 
 ### CouchCoop
-- macOS: the top half no longer overlaps the bottom one. Halves are placed in the screen's work area, below the menu bar (hide the menu bar automatically to use the whole screen).
+- If the P2 window closes on its own during split screen (for example Mono's "Fatal error in GC" under Wine), P1 starts it again, at most twice in 5 minutes.
+- Every controller button press is logged (`[pads]` lines, 80 per launch), to diagnose controllers whose buttons are not seen.
+
+## 1.3.0
+
+### CouchCoop
+- *Split screen* tab: stop split screen (the server saves and closes).
+- New *Worlds* tab: several worlds on the local server, pick the one to play, rename it (keyboard), create a new one (mode, random seed), add a solo world, bring a server world back to the solo worlds as `Coop: <name>` (the replaced solo world is backed up first).
+
+## 1.2.1
+
+### CouchCoop
+- Split screen limits: Steam copy of the game required, local server capped at 2 players, P2 window only started by P1 (one-time token), P2 can only join the local server.
+
+## 1.2.0
+
+### CouchCoop
+- *Split screen* tab: stop split screen, bring the server world back to the solo worlds, load a solo world into the server. Both copies ask for confirmation and back up the world they replace.
+
+## 1.1.2
+
+### CouchCoop
 - The server world is backed up each time split screen starts (5 rotating copies in `CouchCoop/Backups/session`).
 - If P1 crashes, P2 asks the server to save and stop, then closes. A server left running is reused next time instead of starting a second one.
 - The hub also opens by holding both stick clicks (L3 + R3) for 1 s, for controllers whose Select is not seen (some Xbox controllers over Bluetooth). The first Select / Start press of each controller is logged.
-- *Split screen* tab: stop split screen (the server saves and closes).
-- New *Worlds* tab: several worlds on the local server, pick the one to play, rename it (keyboard), create a new one (mode, random seed), add a solo world, bring a server world back to the solo worlds as `Coop: <name>` (the replaced solo world is backed up first).
-- Split screen limits: Steam copy of the game required, local server capped at 2 players, P2 window only started by P1 (one-time token), P2 can only join the local server.
-- If the P2 window closes on its own during split screen (for example Mono's "Fatal error in GC" under Wine), P1 starts it again, at most twice in 5 minutes.
 - Each player is told when their controller disconnects and reconnects.
-- Zoomed-out split screen: lights no longer stay black for a moment. The game updates a few light shadows per frame, sized for its normal view; the budget now grows with the visible area.
+
+## 1.1.1
+
+### CouchCoop
+- macOS: the top half no longer overlaps the bottom one. Halves are placed in the screen's work area, below the menu bar (hide the menu bar automatically to use the whole screen).
 
 ## 1.1.0
 
