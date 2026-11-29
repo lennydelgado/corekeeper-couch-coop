@@ -75,7 +75,7 @@ Same as Windows: copy `CouchCoop` into `CoreKeeper_Data/StreamingAssets/Mods/`.
 Split screen plays on the local server's own worlds, kept apart from your solo worlds. The first time, the server gets a copy of one of your solo worlds (`Duo-sourceWorld`, slot 0 by default), or generates a new one if you have none. The hub's *Worlds* tab manages them (stop split screen first for everything but renaming):
 - **Server world**: the one split screen loads (left / right). The server can keep up to 30.
 - **Rename**: type the new name on the keyboard. Players see it when they join, and the solo world gets it when you bring it back.
-- **New world**: pick the mode (Normal, Hard, Casual, Creative), then confirm. The server generates it with a random seed at the next start. For full generation settings (seed, biomes), create the world in the game instead, then use *Add from solo*.
+- **New world** (from the title screen): opens the game's world creation menu. Name, mode, seed, generation settings and content are all kept for the server, which generates the world the next time split screen starts. One limit: a Creative world keeps the normal map, as the dedicated server does not generate the creative map.
 - **Bring "…" back to solo**: copies the server world over the solo world it came from, or into a free slot. Your progress together then shows up in your solo world list, named `Coop: <name>` so you can tell it is a Couch Co-op world (the prefix is removed again when you add it back to the server).
 - **Add from solo**: copies a solo world to the server as a new world. Nothing on the server is replaced.
 

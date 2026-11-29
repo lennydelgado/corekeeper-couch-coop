@@ -16,7 +16,7 @@ namespace CouchCoop
     public class CouchCoopMod : IMod
     {
         public const string Name = "CouchCoop";
-        public const string Version = "1.3.1";
+        public const string Version = "1.3.2";
         internal const string Tag = "[CouchCoop]";
 
         private static Harmony _harmony;
@@ -41,7 +41,8 @@ namespace CouchCoop
                     typeof(AssignJoysticksPatch), typeof(TouchpadMapsPatch), typeof(ControllerConnectedPatch),
                     typeof(ControllerDisconnectedPatch), typeof(PixelWidthPatch), typeof(PixelHeightPatch),
                     typeof(BilinearQuadPatch), typeof(JoinMenuPatch), typeof(FramePacingPatch),
-                    typeof(P2ConnectPatch), typeof(P2SingleplayerPatch), typeof(P2StartEcsPatch)
+                    typeof(P2ConnectPatch), typeof(P2SingleplayerPatch), typeof(P2StartEcsPatch),
+                    typeof(CreateMenuPatch), typeof(CreateMenuClosePatch)
                 })
                 {
                     try { _harmony.CreateClassProcessor(t).Patch(); }

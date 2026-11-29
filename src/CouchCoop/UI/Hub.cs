@@ -347,8 +347,6 @@ namespace CouchCoop.UI
 
         // ---------------- Worlds tab ----------------
 
-        private static readonly WorldMode[] Modes = { WorldMode.Normal, WorldMode.Hard, WorldMode.Casual, WorldMode.Creative };
-        private int _newMode;
         private bool _editing;
         private string _editText = "";
 
@@ -363,9 +361,13 @@ namespace CouchCoop.UI
                 case 1: // rename (keyboard)
                     if (accept) { _editing = true; _editText = ServerWorld.CurrentName; Toast(L10n.T("world.typeName"), 6f); }
                     break;
-                case 2: // new world, mode picked with left / right
-                    if (dx != 0) { _newMode = (_newMode + dx + Modes.Length) % Modes.Length; _confirmRow = -1; }
-                    else if (accept && idle && Confirm(102)) Toast(ServerWorld.CreateNew(Modes[_newMode]), 8f);
+                case 2: // new world: the game's own creation menu, in server mode
+                    if (accept && idle)
+                    {
+                        string error = CreateWorldMenu.Open();
+                        if (error != null) Toast(error, 6f);
+                        else Cancel(); // the hub steps aside; the menu now has the controllers
+                    }
                     break;
                 case 3: // bring back to solo
                     if (accept && idle && Confirm(103)) Toast(ServerWorld.BringBack(), 8f);
@@ -612,11 +614,7 @@ namespace CouchCoop.UI
             {
                 new Row { Label = L10n.T("world.current"), Value = idle ? current : running, Enabled = idle },
                 new Row { Label = L10n.T("world.rename"), Value = _editing ? _editText + "_" : Short(v.Server.Name), Enabled = true },
-                new Row
-                {
-                    Label = L10n.T("world.new"), Enabled = idle,
-                    Value = Confirming(102) ? confirm : $"< {L10n.T("mode." + Modes[_newMode].ToString().ToLowerInvariant())} >",
-                },
+                new Row { Label = L10n.T("world.new"), Value = L10n.T("world.newMenu"), Enabled = idle && CreateWorldMenu.AtTitle },
                 new Row
                 {
                     Label = string.Format(L10n.T("world.bringBack"), Short(v.Server.Name)),

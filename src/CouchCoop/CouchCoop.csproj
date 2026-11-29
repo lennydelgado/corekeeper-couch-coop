@@ -12,6 +12,9 @@
     <Reference Include="UnityEngine.AudioModule"><HintPath>$(GameManaged)/UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Rewired_Core"><HintPath>$(GameManaged)/Rewired_Core.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Rewired"><HintPath>$(GameManaged)/Rewired.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Pugstorm.WorldGen"><HintPath>$(GameManaged)/Pugstorm.WorldGen.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ScriptableData"><HintPath>$(GameManaged)/ScriptableData.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="WorldGen.Runtime"><HintPath>$(GameManaged)/WorldGen.Runtime.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="PugRP"><HintPath>$(GameManaged)/PugRP.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="I2"><HintPath>$(GameManaged)/I2.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Facepunch.Steamworks.Win64"><HintPath>$(GameManaged)/Facepunch.Steamworks.Win64.dll</HintPath><Private>false</Private></Reference>
