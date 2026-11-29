@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.4
+
+### CouchCoop
+- The local server uses 2 job threads instead of 4: it only runs 20 ticks per second, and the game windows get the cores.
+- The `[perf]` minute summary also gives the main thread and render thread time per frame, and the memory in use.
+
 ## 1.3.3
 
 ### CouchCoop
